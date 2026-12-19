@@ -1497,9 +1497,10 @@ class NetworkIOMixin(_NetworkABC):
                             (~pd.isnull(dynamic[attr])).any()
                         ]
                     else:
-                        col_export = dynamic[attr].columns[
-                            (dynamic[attr] != default).any()
-                        ]
+                        keep = (dynamic[attr] != default).any()
+                        if isinstance(keep.index, pd.MultiIndex):
+                            keep = keep.groupby(level="name").transform("any")
+                        col_export = dynamic[attr].columns[keep]
 
                 if len(col_export) > 0:
                     static = dynamic[attr].reset_index()[col_export]

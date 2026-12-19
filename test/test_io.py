@@ -816,6 +816,21 @@ def test_io_time_dependent_efficiencies(tmpdir):
     )
 
 
+def test_io_scenario_series_equal_to_default(tmpdir):
+    n = pypsa.Network()
+    n.snapshots = range(4)
+    n.add("Bus", "bus")
+    n.add("Generator", "gen", bus="bus", p_max_pu=[0.3, 0.4, 0.5, 0.6])
+    n.set_scenarios({"s1": 0.5, "s2": 0.5})
+    n.c.generators.dynamic.p_max_pu.loc[:, ("s1", "gen")] = 1.0  # the default
+
+    fn = tmpdir / "network-scenario-default.nc"
+    n.export_to_netcdf(fn)
+    m = pypsa.Network(fn)
+
+    equal(m.c.generators.dynamic.p_max_pu, n.c.generators.dynamic.p_max_pu)
+
+
 def test_sort_attrs():
     """Ensure _sort_attrs preserves attribute order semantics."""
     from pypsa.network.io import _sort_attrs
